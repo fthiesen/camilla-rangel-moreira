@@ -1,0 +1,40 @@
+{
+  "_readme": "Everything still pending lives here. Leave a value empty (\"\") and the site hides that item, so nothing unconfirmed or placeholder-like is ever published. Fill it in and run: node build.mjs",
+
+  "_siteUrl": "Final address without a trailing slash, e.g. https://www.domain.ca. A path is allowed (https://user.github.io/repo) and every link follows it. Empty = canonical, og:url, og:image, JSON-LD and sitemap are left out (fine for a local preview).",
+  "siteUrl": "",
+  "_indexable": "false = every page gets noindex and robots.txt blocks crawlers (pre-launch). Set true when the site goes live on its final domain.",
+  "indexable": false,
+  "statsSiteId": "",
+
+  "bookingUrl": "",
+
+  "contact": {
+    "email": "",
+    "phone": "",
+    "phoneDisplay": "",
+    "location": "",
+    "appointments": "",
+    "onlineBooking": ""
+  },
+
+  "contactForm": {
+    "_readme": "POST endpoint of the form service chosen with Camilla (it receives name, email, phone, message as form fields). Empty = the form is not shown.",
+    "endpoint": ""
+  },
+
+  "faq": [
+    { "q": "What is the difference between play therapy and traditional talk therapy?", "a": "" },
+    { "q": "How do I know if my child needs therapy?", "a": "" },
+    { "q": "Does my child need a diagnosis to begin therapy?", "a": "" },
+    { "q": "What happens during the first session?", "a": "" },
+    { "q": "Are parents involved in the therapeutic process?", "a": "" },
+    { "q": "What if my child or teen doesn't want to talk?", "a": "" },
+    { "q": "How long does therapy usually last?", "a": "" },
+    { "q": "Are sessions covered by insurance?", "a": "" },
+    { "q": "Do you offer virtual sessions?", "a": "" },
+    { "q": "What languages do you offer therapy in?", "a": "" }
+  ],
+
+  "_privacyPolicy": "The Privacy Policy page is built from content/privacy-policy.html once that file exists and is not empty. Until then the page and its footer link are left out."
+}

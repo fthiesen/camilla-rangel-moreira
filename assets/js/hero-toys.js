@@ -178,7 +178,7 @@
 
   /* ---------- Logo: a solid object the toys bump into ----------
      A static body sits exactly over the logo in the menu; a hit knocks it and makes it wobble. */
-  const brandEl = hero.querySelector('.brand-name');
+  const brandEl = document.querySelector('.nav .brand-name');
   let logoBody = null, logoAnim = null;
   function placeLogo() {
     if (!brandEl || !brandEl.offsetWidth) return;

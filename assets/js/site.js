@@ -26,6 +26,9 @@
     setMenu(false);
   }));
 
+  // A plain # is a button still waiting for its link: it must not jump to the top
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+
   /* ---------- Services: picking a name changes the panel ---------- */
   document.querySelectorAll('[data-pick]').forEach((wrap) => {
     const tabs = [...wrap.querySelectorAll('[role="tab"]')];
@@ -39,8 +42,16 @@
         wrap.querySelector(`[data-panel="${id}"]`).hidden = !on;
       });
     };
+    // Stacked layout: the panel sits below the buttons, so a tap also brings it into view, clear of the fixed menu button
+    const stacked = matchMedia('(max-width: 900px)');
+    const reveal = () => {
+      if (!stacked.matches) return;
+      const seal = wrap.querySelector('.pick-ages:not([hidden])').getBoundingClientRect();
+      const menu = document.querySelector('.menu-toggle').getBoundingClientRect();
+      scrollTo({ top: scrollY + seal.top - menu.bottom - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('click', () => { select(tab); reveal(); });
       tab.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && select(tab));
       tab.addEventListener('keydown', (e) => {
         const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];

@@ -9,6 +9,8 @@ const arrow = `<span class="arr" aria-hidden="true">→</span>`;
 const linkArrow = (href, label, cls = 'link-arrow') => `<a class="${cls}" href="${href}">${label} ${arrow}</a>`;
 const book = (ctx, label = 'Book a Consultation', cls = 'btn') =>
   `<a class="${cls}" href="${attr(ctx.booking)}"${ctx.bookingExternal}>${label}</a>`;
+// The home page's own button has nowhere to go until bookingUrl is set: a plain # that does nothing (see site.js)
+const homeBook = (ctx, label) => ctx.bookingUrl ? book(ctx, label, 'btn btn-big') : `<a class="btn btn-big" href="#">${label}</a>`;
 const ages = (t) => `<p class="ages">${t}</p>`;
 const agesSeal = (t) => `<p class="ages-seal">${seal(t.replace('Ages ', 'Ages<br>'))}</p>`;
 
@@ -47,7 +49,7 @@ const letsConnect = (ctx, id, heading, text, label = 'Book a Consultation') => `
         <p class="eyebrow">Let's Connect</p>
         ${heading ? `<h2 id="${id}"${heading.length > 70 ? ' class="is-long"' : ''} data-reveal>${heading}</h2>` : `<h2 id="${id}" class="visually-hidden">Let's Connect</h2>`}
         ${text ? `<p class="connect-text">${text}</p>` : ''}
-        <div class="actions">${book(ctx, label, 'btn btn-big')}</div>
+        <div class="actions">${label === 'Book an Initial Consultation' ? homeBook(ctx, label) : book(ctx, label, 'btn btn-big')}</div>
       </div>
     </section>`;
 
@@ -133,7 +135,7 @@ const SERVICES = [
    ====================================================================== */
 const FACTS = [
   ['Credentials', 'M.Psy., RP · Registered Psychotherapist (Ontario)'],
-  ['Approach', 'Play Therapy · CBT · ACT · Attachment-focused'],
+  ['Approach', 'Play Therapy · CBT · ACT&nbsp;·&nbsp;Attachment-focused'],
   ['Ages', 'Children, teens &amp; adults'],
   ['Languages', 'English · Português · Español']
 ];

@@ -35,7 +35,7 @@ export function header(page, ctx) {
     </button>
     <nav class="menu" id="main-menu" aria-label="Main">
       <ul class="menu-shapes">
-        ${NAV.map((n, i) => `<li class="m-${i}${n.sub ? ' has-sub' : ''}"><a class="shape" href="${n.href}"${cur(n.href)}><svg viewBox="0 0 240 240" aria-hidden="true">${OUTLINES[n.shape]}</svg><span>${n.label}</span></a>${n.sub ? `<ul>${n.sub.map(([a, h]) => `<li><a href="${h}"${cur(h)}>${a}</a></li>`).join('')}</ul>` : ''}</li>`).join('\n        ')}
+        ${NAV.map((n, i) => `<li class="m-${i}${n.sub?.length > 1 ? ' has-sub' : ''}"><a class="shape" href="${n.href}"${cur(n.href)}><svg viewBox="0 0 240 240" aria-hidden="true">${OUTLINES[n.shape]}</svg><span>${n.label}</span></a>${n.sub?.length > 1 ? `<ul>${n.sub.map(([a, h]) => `<li><a href="${h}"${cur(h)}>${a}</a></li>`).join('')}</ul>` : ''}</li>`).join('\n        ')}
         <li class="m-book"><a class="shape" href="${attr(ctx.booking)}"${ctx.bookingExternal}><svg viewBox="0 0 200 200" aria-hidden="true"><path d="${starPath()}"/></svg><span>Book a<br>Consultation</span></a></li>
       </ul>
     </nav>`;

@@ -21,7 +21,8 @@ npx http-server dist -p 5178   # abre http://localhost:5178
 | `src/schema.mjs` | JSON-LD (WebSite, ProfessionalService, Person, Service, BreadcrumbList, ProfilePage). |
 | `content/privacy-policy.html` | Quando existir, cria `/privacy-policy/` e o link no footer. |
 | `assets/` | CSS, JS (menu, animações, brinquedos do hero), fontes self-hosted, imagens, ícones, imagens OG. |
-| `tools/gen_images.py` | Regera logo, favicons e imagens OG (Pillow). |
+| `tools/gen_images.py` | Regera logo e favicons (Pillow). |
+| `tools/gen_og.mjs` | Regera as imagens de compartilhamento, com a foto da home (Chrome). |
 
 ## Publicação
 

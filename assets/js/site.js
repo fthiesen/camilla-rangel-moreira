@@ -62,10 +62,31 @@
 
   /* ---------- Areas of support: one open at a time, and the clicked name stays under the pointer ---------- */
   const areas = [...document.querySelectorAll('.word')];
+  /* Names alternate around the middle: short ones stay near it and move slowly, long ones reach the sides and move more.
+     Neighbours always share a stretch of the line, so the eye reads the same distance between all of them. */
+  const spots = areas.map(() => ({ w: 0, move: 0 })), nudge = [0, 0.02, 0.03, -0.01];
+  const place = () => {
+    if (!areas.length || !matchMedia('(min-width: 901px)').matches) return;
+    const box = areas[0].parentElement, W = box.clientWidth, side = box.getBoundingClientRect().left - 24;
+    areas.forEach((w, i) => {
+      const s = spots[i];
+      if (!w.open) s.w = w.offsetWidth;
+      // The first names are shorter: they start almost centred, otherwise they look further apart than the rest
+      const lap = i < 5 ? Math.min(0.17, (s.w / W) * 0.42) : i < 6 ? 0.12 : 0.075;
+      const edge = W * (0.5 + nudge[i % 4] + (i % 2 ? -lap : lap));
+      const x = Math.max(0, Math.min(W - s.w, i % 2 ? edge : edge - s.w));
+      const room = side + (i % 2 ? W - s.w - x : x); // how far it can go before touching the edge of the screen
+      s.move = Math.min(W * (i < 6 ? 0.14 : 0.22) * (s.w / W) ** 2, 2 * room);
+      w.style.setProperty('--x', x.toFixed(1) + 'px');
+    });
+  };
+  place(); addEventListener('resize', place);
+  if (document.fonts) document.fonts.ready.then(place);
   areas.forEach((w) => w.querySelector('summary').addEventListener('click', (e) => {
     e.preventDefault();
     const top = e.currentTarget.getBoundingClientRect().top, open = !w.open;
     areas.forEach((o) => { o.open = o === w && open; if (o.open) o.style.transform = ''; });
+    place();
     scrollBy({ top: w.querySelector('summary').getBoundingClientRect().top - top, behavior: 'instant' });
   }));
 
@@ -142,7 +163,8 @@
         if (!wide.matches || w.open) { w.style.transform = ''; return; }
         const r = w.getBoundingClientRect();
         if (r.bottom < -100 || r.top > vh + 100) return;
-        w.style.transform = `translateX(${(((r.top + r.height / 2) / vh - 0.5) * (i % 2 ? -70 : 70)).toFixed(1)}px)`;
+        const t = Math.max(-0.5, Math.min(0.5, (r.top + r.height / 2) / vh - 0.5));
+        w.style.transform = `translateX(${(t * (i % 2 ? -1 : 1) * spots[i].move).toFixed(1)}px)`;
       });
       root.classList.toggle('is-past', y > vh * 0.5);
     };

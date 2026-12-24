@@ -133,7 +133,8 @@ class Zone {
     this.engine.gravity.y = 1.1;
     this.world = this.engine.world;
     this.timers = [];
-    Events.on(this.engine, 'beforeUpdate', () => this.limit());
+    Events.on(this.engine, 'beforeUpdate', () => { this.pull(); this.limit(); });
+    Events.on(this.engine, 'afterUpdate', () => this.keepOut());
     Events.on(this.engine, 'collisionStart', (e) => this.hits(e.pairs));
     this.build(!reduceMotion);
     new ResizeObserver(() => this.resize()).observe(root);
@@ -211,7 +212,7 @@ class Zone {
     if (w === this.W && h === this.H) return;
     if (this.touched && w === this.W) {
       const d = h - this.H; this.bounds(); this.roofed = false; this.roof();
-      this.items.forEach((it) => { Body.translate(it.body, { x: 0, y: d }); Sleeping.set(it.body, false); });
+      this.items.forEach((it) => { Body.translate(it.body, { x: 0, y: d }); it.free = null; Sleeping.set(it.body, false); });
       return this.wake();
     }
     this.build(false); this.wake();
@@ -267,14 +268,14 @@ class Zone {
     this.items.forEach((it) => it.live && Sleeping.set(it.body, false));
     const constraint = Constraint.create({ pointA: p, bodyB: b, pointB: { x: p.x - b.position.x, y: p.y - b.position.y }, stiffness: 0.2, damping: 0.08, length: 0 });
     Composite.add(this.world, constraint);
-    this.drag = { item, constraint, id: e.pointerId }; this.touched = true; active = this;
+    this.drag = { item, constraint, target: p, id: e.pointerId }; this.touched = true; active = this;
     item.el.setPointerCapture(e.pointerId);
     document.documentElement.classList.add('is-grabbing');
     this.wake();
   }
   moveDrag(e) {
     if (!this.drag || e.pointerId !== this.drag.id) return;
-    this.drag.constraint.pointA = this.local(e);
+    this.drag.target = this.local(e);
     Sleeping.set(this.drag.item.body, false);
   }
   endDrag(e) {
@@ -282,6 +283,34 @@ class Zone {
     Composite.remove(this.world, this.drag.constraint);
     this.drag = null; active = null;
     document.documentElement.classList.remove('is-grabbing');
+  }
+
+  // The pointer may go below the steps, the toy may not: aim at the surface under it, and never pull too hard
+  pull() {
+    if (!this.drag) return;
+    const { constraint: k, target: t } = this.drag, b = k.bodyB, max = 60;
+    const ax = b.position.x + k.pointB.x, ay = b.position.y + k.pointB.y;
+    const x = Math.min(this.W - 2, Math.max(2, t.x)), y = Math.min(this.ground(x) - 2, t.y);
+    const d = Math.hypot(x - ax, y - ay), f = d > max ? max / d : 1;
+    k.pointA = { x: ax + (x - ax) * f, y: ay + (y - ay) * f };
+  }
+
+  // Whatever still ends up inside a step, the floor or a wall goes back to its last free spot
+  keepOut() {
+    for (const it of this.items) {
+      if (!it.live) continue;
+      const b = it.body, parts = b.parts.length > 1 ? b.parts.slice(1) : b.parts;
+      let depth = 0;
+      for (const s of this.statics) {
+        if (s.isSensor || !M.Bounds.overlaps(s.bounds, b.bounds)) continue;
+        for (const p of parts) { const hit = collides(p, s); if (hit && hit.depth > depth) depth = hit.depth; }
+      }
+      if (depth < 4) it.free = { x: b.position.x, y: b.position.y, a: b.angle };
+      else if (depth > 14 && it.free) {
+        Body.setPosition(b, it.free); Body.setAngle(b, it.free.a);
+        Body.setVelocity(b, { x: 0, y: 0 }); Body.setAngularVelocity(b, 0);
+      }
+    }
   }
 
   // Cap speeds (no tunnelling through walls) and rescue escapees

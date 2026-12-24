@@ -142,7 +142,7 @@ const FACTS = [
 const factItem = ([k, v]) => `<li><span class="fact-k">${k}</span><span class="fact-v">${v.replaceAll(' · ', '&nbsp;· ')}</span></li>`;
 
 // Stages of life: five bands, one inside the other, each with its stage written along the curve
-const STAGES = [['Adults', F.sage, 600, F.ink], ['Young Adults', F.ochre, 496, F.ink], ['Teens', F.blush, 392, F.ink], ['Preteens', F.terracotta, 288, F.cream], ['Children', F.ink, 184, F.cream]];
+const STAGES = [['Adults', F.sage, 600, F.ink], ['Young Adults', F.ochre, 496, F.ink], ['Teens', F.blush, 392, F.ink], ['Preteens', F.terracotta, 288, F.cream], ['Children', '#557A92', 184, F.cream]];
 const lifeArcs = `<svg class="arcs" viewBox="0 0 1200 600" role="img" aria-label="Children, preteens, teens, young adults, adults">${STAGES.map(([t, c, r, ink], i) => `<g class="arc" style="--i:${i}"><path d="M${600 - r} 600 A${r} ${r} 0 0 1 ${600 + r} 600 Z" fill="${c}"/><path id="arc-${i}" d="M${600 - r + 68} 600 A${r - 68} ${r - 68} 0 0 1 ${600 + r - 68} 600" fill="none"/><text fill="${ink}"><textPath href="#arc-${i}" startOffset="50%" text-anchor="middle">${t}</textPath></text></g>`).join('')}</svg>`;
 
 // Badges around the portrait: a toy with its text running around it

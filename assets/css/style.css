@@ -444,9 +444,10 @@ html:not(.js) .menu { padding: 9rem var(--pad) 1rem; }
 .areas-section .section-head { max-width: 52rem; }
 .word { width: fit-content; max-width: 100%; }
 .word-1 { margin-left: auto; } .word-2 { margin-left: 12%; } .word-3 { margin-left: auto; margin-right: 8%; }
-/* Same distance between all names; site.js sets --x so that each one always overlaps its neighbours sideways */
+/* Same distance between all names, a little less between the first ones: they are short and would look further apart; site.js sets --x so that each one always overlaps its neighbours sideways */
 @media (min-width: 901px) {
-  .word + .word:not([open]) { margin-top: clamp(14px, 1.56vw, 25px); }
+  .word + .word:not([open]) { margin-top: calc(var(--room, 1) * clamp(14px, 1.56vw, 25px)); }
+  .word:nth-child(-n + 5) { --room: .5; } .word:nth-child(6) { --room: .75; }
   .js .word:not([open]) { width: max-content; margin-left: var(--x, 0); margin-right: 0; }
 }
 .word summary { list-style: none; cursor: pointer; }

@@ -441,7 +441,9 @@ html:not(.js) .menu { padding: 9rem var(--pad) 1rem; }
 
 /* ---------- Areas of support: big words ---------- */
 .areas-section { overflow: clip; }
-.areas-section .section-head { max-width: 52rem; }
+.areas-section .section-head { max-width: 52rem; margin-inline: auto; text-align: center; }
+.areas-section .section-head p { margin-inline: auto; text-wrap: balance; }
+@media (min-width: 901px) { .areas-section .section-head .section-lead { margin-top: clamp(1.8rem, 2.6vw, 2.6rem); } }
 .word { width: fit-content; max-width: 100%; }
 .word-1 { margin-left: auto; } .word-2 { margin-left: 12%; } .word-3 { margin-left: auto; margin-right: 8%; }
 /* Same distance between all names, a little less between the first ones: they are short and would look further apart; site.js sets --x so that each one always overlaps its neighbours sideways */

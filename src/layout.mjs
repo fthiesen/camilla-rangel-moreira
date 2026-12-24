@@ -110,7 +110,7 @@ export function head(page, ctx) {
     `<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">`,
     `<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/favicon-192.png">`,
     `<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">`,
-    `<link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>`,
+    `<link rel="preload" href="/assets/fonts/prata.woff2" as="font" type="font/woff2" crossorigin>`,
     `<link rel="preload" href="/assets/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin>`,
     `<link rel="stylesheet" href="/assets/css/style.css?v=${ctx.version}">`,
     // Open Graph / Twitter

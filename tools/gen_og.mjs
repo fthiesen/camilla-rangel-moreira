@@ -1,4 +1,4 @@
-// Share images (1200x630) for every page: node tools/gen_og.mjs
+// Share images (1200x630) for every page, plus logo and favicons: node tools/gen_og.mjs
 // Uses the home page portrait and the site's own fonts; needs Chrome (set CHROME to its path if it is elsewhere).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,15 +24,15 @@ const PAGES = {
 };
 const esc = (t) => t.replaceAll('&', '&amp;');
 const css = `
-  @font-face { font-family: Fraunces; font-weight: 300 600; src: url(${data('fonts/fraunces.woff2', 'font/woff2')}); }
+  @font-face { font-family: Prata; font-weight: 100 900; size-adjust: 77%; ascent-override: 110%; descent-override: 26%; src: url(${data('fonts/prata.woff2', 'font/woff2')}); }
   @font-face { font-family: "General Sans"; font-weight: 200 700; src: url(${data('fonts/GeneralSans-Variable.woff2', 'font/woff2')}); }
   * { margin: 0; box-sizing: border-box; }
   body { width: 1200px; height: 630px; overflow: hidden; display: grid; grid-template-columns: 1fr 470px; background: #F0E6D8; color: #0F4650; font-family: "General Sans"; }
   main { padding: 60px 0 54px 64px; display: flex; flex-direction: column; align-items: flex-start; }
-  .logo { background: #F08C6E; padding: .5em .6em .58em; font: 450 46px/.98 Fraunces; font-variation-settings: "opsz" 72; letter-spacing: -.01em; }
+  .logo { background: #F08C6E; padding: .43em .51em .49em; font: 400 54px/.836 Prata; letter-spacing: -.01em; }
   .eye { margin-top: auto; display: flex; align-items: center; gap: 14px; font-size: 21px; letter-spacing: .08em; text-transform: uppercase; }
   .eye::before { content: ""; width: 30px; height: 2px; background: currentColor; }
-  h1 { margin: 20px 0 26px; font: 350 74px/1.02 Fraunces; font-variation-settings: "opsz" 144; letter-spacing: -.025em; white-space: nowrap; }
+  h1 { margin: 20px 0 26px; font: 400 74px/1.02 Prata; letter-spacing: -.03em; white-space: nowrap; }
   .by { font-size: 21px; color: #2F5C64; }
   img { width: 470px; height: 630px; object-fit: cover; }`;
 const html = `<!doctype html><meta charset="utf-8"><style>${css}</style><main><p class="logo">Camilla<br>Rangel<br>Moreira</p><p class="eye"></p><h1></h1><p class="by">Camilla Rangel Moreira · Registered Psychotherapist</p></main><img src="${data('img/camilla-portrait-1120.webp', 'image/webp')}">`;
@@ -71,6 +71,29 @@ for (const [name, [eye, title]] of Object.entries(PAGES)) {
   fs.writeFileSync(path.join(root, 'assets/og', `${name}.jpg`), Buffer.from(shot.data, 'base64'));
   console.log(name, width);
 }
+
+// Logo and favicons (coral square with the "C" of the logo)
+const shoot = async (w, h, body) => {
+  await run(`document.body.style.cssText = 'display:block;width:${w}px;height:${h}px;background:#F08C6E'; document.body.innerHTML = ${JSON.stringify(body)}; document.fonts.ready.then(() => 1)`);
+  return Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 } })).data, 'base64');
+};
+const save = (file, buf) => fs.writeFileSync(path.join(root, file), buf);
+await run(`document.body.style.display = 'block'; document.body.innerHTML = '<p class="logo" style="display:inline-block;font-size:112px">Camilla<br>Rangel<br>Moreira</p>'; 1`);
+const [lw, lh] = await run("(() => { const b = document.querySelector('.logo').getBoundingClientRect(); return [Math.floor(b.width), Math.floor(b.height)]; })()");
+save('assets/icons/logo.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: lw, height: lh, scale: 1 } })).data, 'base64'));
+const icon = (n) => shoot(n, n, `<svg width="${n}" height="${n}" viewBox="0 0 100 100" style="display:block"><text x="50" y="82" text-anchor="middle" font-family="Prata" font-size="104" fill="#0F4650"${n < 64 ? ' stroke="#0F4650" stroke-width="2"' : ''}>C</text></svg>`);
+save('assets/icons/favicon-32.png', await icon(32));
+save('assets/icons/favicon-192.png', await icon(192));
+save('assets/icons/apple-touch-icon.png', await icon(180));
+const sizes = [16, 32, 48], pngs = [];
+for (const n of sizes) pngs.push(await icon(n));
+const head = Buffer.alloc(6 + 16 * sizes.length);
+head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
+let at = head.length;
+pngs.forEach((b, i) => { const o = 6 + 16 * i; head[o] = head[o + 1] = sizes[i]; head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(b.length, o + 8); head.writeUInt32LE(at, o + 12); at += b.length; });
+save('static/favicon.ico', Buffer.concat([head, ...pngs]));
+console.log('logo and icons', lw, lh);
+
 await send('Browser.close');
 proc.kill();
 await wait(500);

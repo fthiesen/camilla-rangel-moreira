@@ -113,7 +113,7 @@ const AREAS = [
   ['Depression &amp; Low Mood', 'Exploring persistent sadness, irritability, loss of motivation, emotional withdrawal, and feelings of hopelessness while developing healthier ways to cope.'],
   ['Social Skills &amp; Relationships', 'Developing interpersonal awareness, communication, social problem-solving, healthy boundaries, and confidence in navigating friendships and relationships.'],
   ['Life Transitions &amp; Family Changes', 'Adjusting to new environments, parental separation, changes in family structure, relocation, school transitions, and other significant life events.'],
-  ['Self-Esteem &amp; Self-Confidence', 'Exploring self-perception, negative self-talk, perfectionism, personal strengths, and the development of a healthier relationship with oneself.'],
+  ['Self-Esteem &amp; <span>Self-Confidence</span>', 'Exploring self-perception, negative self-talk, perfectionism, personal strengths, and the development of a healthier relationship with oneself.'],
   ['Trauma &amp; Adverse Experiences', 'Supporting individuals as they make sense of distressing experiences and their emotional impact, with attention to safety, trust, and individual readiness.'],
   ['Grief &amp; Loss', 'Providing space to understand and express the complex emotions associated with bereavement, loss, and changes in important relationships.'],
   ['Behavioural Challenges', 'Exploring the emotions, thoughts, and needs underlying behaviours such as anger, impulsive reactions, avoidance, conflict, and difficulty tolerating frustration.'],
